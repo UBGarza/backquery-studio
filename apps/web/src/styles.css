@@ -1,0 +1,461 @@
+/* Platinum and gold: the look borrows from record certification (the plaques that hang in studios).
+   Interface text is Archivo; the dataset itself (passages, questions) is set in Source Serif 4, so data
+   and interface are easy to tell apart. One bold element: the generated question, shown on a "plaque".
+   Every color is a variable; <html data-theme="light | dark | wyse"> picks the set. */
+
+/* Light (default): platinum paper, ink text, gold for primary actions */
+:root {
+  color-scheme: light;
+  --bg: #e9eaee;
+  --sidebar-bg: #dcdde3;
+  --surface: #f8f8fa;      /* inputs, secondary buttons */
+  --surface-alt: #dfe0e6;  /* row hover */
+  --text: #1c1d2b;
+  --muted: #5a5c6e;
+  --border: #c3c5cf;
+  --primary: #d4a21c;
+  --primary-hover: #e5b53a;
+  --on-primary: #1c1d2b;
+  --focus: #1c1d2b;
+  --plaque-bg: #1c1d2b;
+  --plaque-text: #f2f2f5;
+  --plaque-muted: #a9abbd;
+  --plaque-rule: #d4a21c;
+  --error-bg: #f6e1e1;   --error-text: #7d1a1a;
+  --success-bg: #e1efe4; --success-text: #1d5a2c;
+  --warning-bg: #f7efd6; --warning-text: #5e4700;
+  --backdrop: rgb(28 29 43 / 0.4);
+  --font: "Archivo Variable", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Archivo Variable", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-content: "Source Serif 4 Variable", Georgia, "Times New Roman", serif;
+  --display-stretch: 62%;
+  --glow: none;
+  --radius: 4px;
+}
+
+/* Dark: the same plaque idea on a slate-navy frame */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #20212f;
+  --sidebar-bg: #2a2b3b;
+  --surface: #272838;
+  --surface-alt: #2c2d3f;
+  --text: #ecedf2;
+  --muted: #a5a7b8;
+  --border: #42445a;
+  --primary: #e2b33c;
+  --primary-hover: #efc65f;
+  --on-primary: #20212f;
+  --focus: #e2b33c;
+  --plaque-bg: #2f3148;
+  --plaque-text: #f4f4f7;
+  --plaque-muted: #b3b5c7;
+  --plaque-rule: #e2b33c;
+  --error-bg: #3e1d1f;   --error-text: #ffb4b4;
+  --success-bg: #183524; --success-text: #a8e6b8;
+  --warning-bg: #3b3115; --warning-text: #f5d98b;
+  --backdrop: rgb(0 0 0 / 0.6);
+}
+
+/* Wyse terminal: amber phosphor on black, monospace, square corners, a faint glow */
+:root[data-theme="wyse"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --sidebar-bg: #0d0800;
+  --surface: #000000;
+  --surface-alt: #1a1000;
+  --text: #ffb000;
+  --muted: #c08400;
+  --border: #6b4700;
+  --primary: #ffb000;
+  --primary-hover: #ffc640;
+  --on-primary: #000000;
+  --focus: #ffb000;
+  --plaque-bg: #000000;
+  --plaque-text: #ffb000;
+  --plaque-muted: #c08400;
+  --plaque-rule: #ffb000;
+  --error-bg: #2a0e00;   --error-text: #ff7a1a;
+  --success-bg: #1a1000; --success-text: #ffcc55;
+  --warning-bg: #1f1400; --warning-text: #ffcc55;
+  --backdrop: rgb(0 0 0 / 0.7);
+  --font: "Cascadia Mono", Consolas, "DejaVu Sans Mono", "Courier New", monospace;
+  --font-display: var(--font);
+  --font-content: var(--font);
+  --display-stretch: 100%;
+  --glow: 0 0 4px rgb(255 176 0 / 0.45);
+  --radius: 0;
+}
+
+:root {
+  font-family: var(--font);
+  font-size: 100%;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.5;
+  text-shadow: var(--glow);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); }
+[hidden] { display: none !important; }
+
+/* Passages and questions: the dataset, in the serif */
+.content-text { font-family: var(--font-content); }
+.content-text .hint { font-family: var(--font); }
+
+.layout { display: flex; min-height: 100vh; }
+
+/* Top-right toolbar: always visible, whatever the sidebar is doing. */
+.toolbar { position: fixed; top: 0.75rem; right: 1rem; z-index: 30; }
+.toolbar .icon-button { background: var(--bg); }
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.sidebar {
+  width: 300px;
+  flex-shrink: 0;
+  background: var(--sidebar-bg);
+  padding: 2.5rem 1.25rem;
+}
+.sidebar-header { display: flex; align-items: center; justify-content: space-between; }
+.sidebar-header .icon-button { border-color: transparent; background: transparent; }
+.sidebar h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-stretch: 75%;
+  font-weight: 750;
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+.sidebar h3 { font-size: 0.875rem; font-weight: 650; margin: 1.5rem 0 0.4rem; }
+
+/* Narrow screens: the sidebar slides over the page instead of squeezing it. */
+.layout.narrow .sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 20;
+  width: min(320px, 88vw);
+  overflow-y: auto;
+  box-shadow: 0 0 24px rgb(0 0 0 / 0.3);
+}
+.backdrop { position: fixed; inset: 0; z-index: 10; background: var(--backdrop); }
+
+.mode-picker, .theme-picker, .provider-picker { border: 0; margin: 1.5rem 0 0; padding: 0; }
+.mode-picker legend, .theme-picker legend, .provider-picker legend { font-size: 0.875rem; font-weight: 650; padding: 0; margin-bottom: 0.25rem; }
+label.radio { display: flex; align-items: center; gap: 0.5rem; margin: 0.35rem 0; font-size: 0.9375rem; font-weight: 400; cursor: pointer; }
+label.radio input { width: auto; margin: 0; accent-color: var(--focus); }
+
+.main { flex: 1; min-width: 0; padding: 3.5rem 2rem 4rem; }
+.main > *, .page-content > * { max-width: 760px; margin-left: auto; margin-right: auto; }
+/* The page's content, hidden while the examples are shown. Its children lay out as if directly in <main>. */
+.page-content { display: contents; }
+.page-content[hidden] { display: none; }
+
+/* The name, set like a record sleeve: extra-condensed and heavy */
+h1 {
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 800;
+  font-size: clamp(2.5rem, 6vw, 3.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.005em;
+  margin: 0 auto 0.75rem;
+}
+.subtitle { color: var(--muted); margin-top: 0; margin-bottom: 2.25rem; }
+/* Keep reading lines short (under ~80 characters), left-aligned with the 760px column. */
+.main > .subtitle, .page-content > .subtitle { max-width: 38rem; margin-left: max(0px, calc((100% - 760px) / 2)); margin-right: auto; }
+/* A quiet text link at the end of the subtitle; the underline appears in full on hover. */
+.examples-link {
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: var(--primary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+.examples-link:hover { text-decoration-color: currentColor; }
+.examples-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+
+/* The examples page: replaces the page's content, with a way back. */
+.examples h2 {
+  font-family: var(--font-display);
+  font-stretch: 75%;
+  font-weight: 750;
+  font-size: 1.75rem;
+  line-height: 1.1;
+  margin: 1.5rem 0 0;
+}
+.examples h2:focus { outline: none; }
+.examples .back-button { margin-top: 0.75rem; }
+.examples-intro { margin: 0.4rem 0 1.5rem; font-size: 0.9375rem; }
+.example-card { margin-top: 1.25rem; }
+.example-card h3 { margin: 1rem 0 0; font-size: 0.8125rem; font-weight: 650; color: var(--muted); }
+
+label { display: block; font-size: 0.875rem; font-weight: 600; margin: 1.25rem 0 0.35rem; }
+input, textarea, select {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+textarea.content-text { font-family: var(--font-content); font-size: 1.0625rem; line-height: 1.6; }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus); }
+textarea { resize: vertical; }
+select { cursor: pointer; }
+/* In the Wyse theme the open list must stay amber-on-black too. */
+select option { background: var(--surface); color: var(--text); }
+
+.hint { color: var(--muted); font-size: 0.8125rem; margin-top: 0.3rem; }
+
+button {
+  font: inherit;
+  font-weight: 600;
+  margin-top: 1.25rem;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--text); }
+button:focus-visible, .button-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+button.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); text-shadow: none; }
+button.primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* The plaque: the generated question on a dark panel with a thin gold rule, editable in place */
+.result { margin-top: 2.5rem; }
+.plaque {
+  background: var(--plaque-bg);
+  color: var(--plaque-text);
+  border-radius: 2px;
+  padding: 1.25rem 1.5rem 1.1rem;
+  box-shadow: inset 0 0 0 6px var(--plaque-bg), inset 0 0 0 7px var(--plaque-rule);
+  animation: plaque-in 240ms ease-out;
+}
+.plaque label { margin-top: 0; color: var(--plaque-muted); font-weight: 600; }
+.plaque textarea {
+  border: 0;
+  border-radius: 0;
+  padding: 0.25rem 0;
+  background: transparent;
+  color: var(--plaque-text);
+  caret-color: var(--plaque-rule);
+  font-size: 1.75rem;
+  line-height: 1.3;
+  resize: vertical;
+}
+/* Where supported, the question box fits its text: no dead space, no grip. */
+@supports (field-sizing: content) {
+  .plaque textarea { field-sizing: content; min-height: 1lh; resize: none; }
+}
+.plaque textarea:focus { box-shadow: none; outline: 2px solid var(--plaque-rule); outline-offset: 4px; }
+.plaque .hint { color: var(--plaque-muted); }
+.plaque .alert { margin-top: 0.75rem; }
+@keyframes plaque-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plaque { animation: none; }
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+/* Labels stay on one line; when a row of buttons is too wide (a phone), whole buttons move to the next line. */
+.actions > * { white-space: nowrap; }
+/* The row's main action sits at the right end. */
+.actions .push-right { margin-left: auto; }
+/* The copy button sits in the button row: same top margin and height as its neighbours, square. */
+.actions .copy-button { margin-top: 1.25rem; height: auto; width: auto; aspect-ratio: 1; padding: 0 0.7rem; }
+
+/* Read by screen readers, not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.alert { margin-top: 1rem; padding: 0.75rem 1rem; border-radius: var(--radius); font-size: 0.875rem; }
+.alert.error { background: var(--error-bg); color: var(--error-text); }
+.alert.success { background: var(--success-bg); color: var(--success-text); }
+.alert.warning { background: var(--warning-bg); color: var(--warning-text); }
+
+/* Saved collection */
+.collection { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+.collection-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.collection h2 {
+  font-family: var(--font-display);
+  font-stretch: 75%;
+  font-weight: 750;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  margin: 0;
+}
+.button-link {
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  text-decoration: none;
+}
+.button-link:hover { border-color: var(--text); }
+.table-wrap { overflow-x: auto; margin-top: 1rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.875rem; table-layout: fixed; }
+/* Artist, Topic, Passage, Query, Saved */
+th:nth-child(1) { width: 15%; }
+th:nth-child(2) { width: 15%; }
+th:nth-child(3) { width: 35%; }
+th:nth-child(4) { width: 23%; }
+th:nth-child(5) { width: 12%; }
+td { overflow-wrap: break-word; }
+th, td { text-align: left; vertical-align: top; padding: 0.6rem 0.6rem; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-weight: 600; font-size: 0.8125rem; border-bottom-color: var(--text); }
+td.content-text { font-size: 0.9375rem; line-height: 1.45; }
+tbody tr:hover { background: var(--surface-alt); }
+.saved-on { color: var(--muted); }
+
+/* On narrow screens the table scrolls sideways instead of crushing its columns. */
+.layout.narrow table { min-width: 640px; }
+.layout.narrow .main { padding: 3.75rem 1rem 2.5rem; }
+@media (max-width: 560px) {
+  .plaque { padding: 1rem 1.1rem 0.9rem; }
+  .plaque textarea { font-size: 1.375rem; }
+}
+
+/* Flashcard mode: one saved record at a time, read-only. The query gets the same plaque as in Studio mode. */
+.flashcard-nav { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+.flashcard-count { min-width: 5.5rem; text-align: center; color: var(--muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.flashcard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.5rem 1.5rem 1.25rem;
+}
+.flashcard dl { margin: 0; }
+.card-fields dt { font-size: 0.875rem; font-weight: 600; color: var(--muted); margin-top: 1.1rem; }
+.card-fields dd { margin: 0.25rem 0 0; overflow-wrap: break-word; }
+.card-fields dd:first-of-type,
+.card-fields dd:nth-of-type(2) { font-size: 1.125rem; font-weight: 600; }
+.card-query {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  background: var(--plaque-bg);
+  color: var(--plaque-text);
+  border-radius: 2px;
+  padding: 1rem 1.25rem;
+  box-shadow: inset 0 0 0 6px var(--plaque-bg), inset 0 0 0 7px var(--plaque-rule);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+.card-query > span:first-child { flex: 1; }
+.card-query .copy-button { flex-shrink: 0; background: transparent; color: var(--plaque-text); border-color: var(--plaque-muted); }
+.card-passage { font-size: 1.0625rem; line-height: 1.6; }
+.flashcard .alert { margin-top: 0.75rem; }
+
+.model-info { margin-top: 1.5rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
+.model-info h3 { font-size: 0.8125rem; font-weight: 650; color: var(--muted); margin: 0 0 0.4rem; }
+.model-info dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; font-size: 0.8125rem; }
+.model-info dt { color: var(--muted); }
+.model-info dd { margin: 0; overflow-wrap: break-word; }
+.model-info .hint { margin: 0; }
+
+@media (max-width: 560px) {
+  .flashcard { padding: 0.25rem 1rem 1rem; }
+  .card-query { font-size: 1.25rem; padding: 0.9rem 1rem; }
+}
+/* On the dark plaque, the usual dark focus ring and hover border would vanish. */
+.card-query .copy-button:hover:not(:disabled) { border-color: var(--plaque-text); }
+.card-query .copy-button:focus-visible { outline-color: var(--plaque-rule); }
+
+/* Batch mode: upload a CSV, then the list of batches */
+.batch-upload {
+  padding: 0.25rem 1.25rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.batch-upload h3 { margin: 1rem 0 0; font-size: 1rem; }
+.batch-upload input[type="file"] { padding: 0.4rem; background: var(--bg); cursor: pointer; }
+.batch-upload caption { text-align: left; margin-bottom: 0.4rem; }
+.batch-upload .alert ul { margin: 0.4rem 0 0; padding-left: 1.25rem; }
+.batch-upload .alert p { margin: 0; }
+.batch-note:empty { display: none; }
+.batches h2 {
+  font-family: var(--font-display);
+  font-stretch: 75%;
+  font-weight: 750;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  margin: 2.5rem 0 0;
+}
+.batch-list { list-style: none; margin: 1rem 0 0; padding: 0; border-top: 1px solid var(--border); }
+.batch-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding: 0.5rem 0 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.batch-summary { display: flex; flex-direction: column; margin-top: 1rem; min-width: 0; }
+.batch-name { font-size: 1.0625rem; overflow-wrap: anywhere; }
+.batch-confirm { flex-basis: 100%; }
+.batch-confirm p { margin: 0.75rem 0 0; }
+button.danger { background: var(--error-bg); border-color: var(--error-text); color: var(--error-text); }
+
+/* Batch mode: working through one batch */
+.back-button { margin-top: 0; }
+.batch-workspace h2 {
+  font-family: var(--font-display);
+  font-stretch: 75%;
+  font-weight: 750;
+  font-size: 1.75rem;
+  line-height: 1.1;
+  margin: 1.5rem 0 0;
+  overflow-wrap: anywhere;
+}
+.batch-progress { margin: 0.35rem 0 1.25rem; }
+.batch-nav { flex-wrap: wrap; margin-bottom: 0.5rem; }
+.batch-nav .next-unfinished { margin: 0 0 0 0.5rem; }
+.batch-workspace .row-status { margin: 1.25rem 0 0; font-weight: 600; }
+.batch-workspace .qa-form > label:first-child { margin-top: 0.75rem; }
+.batch-item .actions button { margin-top: 1rem; }
+.batch-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.batch-head .back-button { white-space: nowrap; }
+.batch-item .actions { align-items: center; }
+.batch-item .actions .button-link { margin-top: 1rem; padding: 0.5rem 1.1rem; font-size: 1rem; }
+
+/* Settings › About: small print at the bottom of the sidebar */
+.about { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.8125rem; color: var(--muted); }
+.about h3 { margin: 0 0 0.25rem; }
+.about p { margin: 0.5rem 0 0; line-height: 1.5; }
+.about .about-value { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+.about a { color: inherit; text-underline-offset: 0.15em; }
+.about a:hover { color: var(--text); }
+.about a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

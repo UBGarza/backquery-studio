@@ -1,0 +1,19 @@
+# Keep the build context small, and keep secrets out of images.
+**/node_modules
+**/dist
+coverage
+logs
+*.log
+
+# Secrets: the image must never contain these. Settings arrive at run time (docker-compose.yml env_file).
+**/.env
+**/.env.*
+!.env.example
+*.pem
+*.key
+*key*.txt
+
+# Local tooling and scratch files
+.git
+.superpowers
+.playwright-mcp

@@ -1,0 +1,30 @@
+{
+  "name": "backquery-studio",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "db:up": "docker compose up -d --wait",
+    "db:migrate": "npm run db:migrate -w @backquery/server",
+    "db:studio": "npm run db:studio -w @backquery/server",
+    "app:up": "node docker/app-up.mjs",
+    "app:down": "docker compose --profile app rm --stop --force app",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "dev": "concurrently -n server,web -c blue,magenta \"npm run dev -w @backquery/server\" \"npm run dev -w @backquery/web\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@vitest/coverage-v8": "^5.1.2",
+    "concurrently": "^10.1.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

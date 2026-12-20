@@ -1,0 +1,58 @@
+# Checks every push to main and every pull request: install, type-check, build, and test.
+# Runs on GitHub's servers against a throwaway PostgreSQL that's deleted after each run.
+# The runner generates fresh database credentials for each job.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Read-only: CI checks the code, it never changes the repository.
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request cancels the run that's still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # Node 22, as in the Dockerfile.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Build
+        run: |
+          npm run build -w @backquery/server
+          npm run build -w @backquery/web
+
+      - name: Start disposable PostgreSQL
+        run: |
+          cat > .env <<EOF
+          DB_HOST=127.0.0.1
+          DB_PORT=5433
+          DB_NAME=ci_${GITHUB_RUN_ID}
+          TEST_DB_NAME=ci_${GITHUB_RUN_ID}_test
+          DB_USER=runner_${GITHUB_RUN_ID}
+          DB_PASSWORD=$(openssl rand -hex 32)
+          EOF
+          npm run db:up
+
+      - name: Test
+        run: npm test

@@ -1,0 +1,69 @@
+# Pin the project name so containers and the data volume keep their names even if this folder is renamed.
+name: backquery-studio
+
+services:
+  db:
+    image: postgres:16
+    # docker/db-start.sh starts PostgreSQL, then creates or updates your user and databases from .env.
+    entrypoint: ["sh", "/backquery/db-start.sh"]
+    environment:
+      DB_NAME: ${DB_NAME:?DB_NAME is required}
+      DB_USER: ${DB_USER:?DB_USER is required}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+    ports:
+      # 127.0.0.1: reachable from this machine only. Never publish this port on all interfaces.
+      - "127.0.0.1:${DB_PORT:?DB_PORT is required}:5432"
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./docker/db-start.sh:/backquery/db-start.sh:ro
+    healthcheck:
+      # Healthy once db-start.sh has finished setting up your user and databases.
+      test: ["CMD-SHELL", "test -f /tmp/db-ready && pg_isready -q -h 127.0.0.1 -U postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # The web app and the API, built from the Dockerfile. In the "app" profile, so `npm run db:up`
+  # (for development) still starts only the database. Run it with `npm run app:up`.
+  app:
+    profiles: ["app"]
+    build:
+      context: .
+      # Shown in Settings › About. Set by `npm run app:up`; empty for a plain `docker compose` build.
+      args:
+        APP_COMMIT: ${APP_COMMIT:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    # Your settings, including your API keys and DB_ values, are read from .env at run time; they're never built
+    # into the image.
+    env_file:
+      - path: .env
+        required: false
+    # These replace values from .env, because inside the container they must be:
+    environment:
+      # the database is the "db" service, on PostgreSQL's own port; any DATABASE_URL in .env is ignored here
+      DB_NAME: ${DB_NAME:?DB_NAME is required}
+      DB_USER: ${DB_USER:?DB_USER is required}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      DB_HOST: db
+      DB_PORT: 5432
+      DATABASE_URL: ""
+      # listen on the container's interfaces, or Docker can't forward traffic (the port below is still 127.0.0.1-only)
+      HOST: 0.0.0.0
+      PORT: 3001
+      # the only folder the app may write in the container (kept in the "logs" volume)
+      LOG_DIR: /app/logs
+      # production mode: serve the built web app, and create or upgrade the tables on start
+      STATIC_DIR: apps/web/dist
+      MIGRATE_ON_START: "true"
+    ports:
+      # This machine only, like the database. APP_PORT in .env sets the port you browse to (default 8080).
+      - "127.0.0.1:${APP_PORT:-8080}:3001"
+    volumes:
+      - logs:/app/logs
+
+volumes:
+  # Your data. (Before this setup, data lived in a volume named "pgdata"; it's left untouched.)
+  postgres:
+  logs:

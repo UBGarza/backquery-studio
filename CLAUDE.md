@@ -19,6 +19,7 @@ Three modes (Settings): **Studio** (the form + collection table), **Flashcards**
 | `npm run dev` | Run server (`PORT`, default 3001) and web (5173, or the next free port — the terminal shows the URL) together. The server (`apps/server/dev.mjs`) restarts on changes to its code, `packages/shared`, or `.env` |
 | `npm run test:coverage` | Tests with a coverage report (HTML in `coverage/`) |
 | `npm run test:watch` | Re-run tests on every save |
+| `npm run screenshots` | Retake the README images in `.github/screenshots/` (`scripts/screenshots.ts`): test database, sample data, Chrome/Edge via `playwright-core`, no model calls. Rerun after a visible UI change |
 
 First-time setup: `npm install` → `cp .env.example .env` (only if it doesn't exist yet; copying again overwrites the keys) and fill in `DB_NAME`, `DB_USER`, `DB_PASSWORD` and `TEST_DB_NAME` (`DB_NAME` + `_test`), plus `OPENAI_API_KEY` and/or `ANTHROPIC_API_KEY` → `npm run db:up` → `npm run db:migrate` → `npm run dev` (same steps as `README.md`).
 

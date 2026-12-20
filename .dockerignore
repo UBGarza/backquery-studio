@@ -15,5 +15,7 @@ logs
 
 # Local tooling and scratch files
 .git
+.github
+scripts
 .superpowers
 .playwright-mcp

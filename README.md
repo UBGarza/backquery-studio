@@ -2,6 +2,10 @@
 
 Backquery Studio is a web app that uses an LLM to build a question from question-answer datasets for music genres. You provide the artist, the topic and the passage, and the app calls the LLM API to suggest a question that the passage might answer. To call the LLM API you provide either the OpenAI or Anthropic API key. The generated question is then saved to a collection that can be exported as a CSV. A batch mode option helps load passages from a CSV file, which can then be exported. A flashcard mode helps you review the collection.
 
+<p align="center">
+  <img src=".github/screenshots/studio.png" width="640" alt="Studio mode: the artist, topic and passage for a Bruce Springsteen tour, with the generated question “When and where did the Land of Hope and Dreams American Tour begin?” and the Regenerate and Save buttons below it.">
+</p>
+
 **Features**
 
 - Generate a suggested question that the passage answers, with OpenAI or Anthropic models
@@ -57,6 +61,8 @@ To run from source instead, for example to change the code, see [Development](#d
 
 ## Usage
 
+**Studio mode** (the screenshot at the top of this page) is where you create records one at a time:
+
 1. Enter an **Artist**, a **Topic**, and a **Passage**, then click **Generate**. This sends one request to the selected provider. Not sure what to enter? Click **See examples** under the title for two worked examples, one in Spanish and one in English; **Back to the form** (or the browser's Back button) returns to the form with anything you typed still there.
 2. Review the question. Edit it, click **Regenerate** for a new one, or use the copy icon to copy it to the clipboard. The line under the question shows the model, the response time, and the tokens used.
 3. Click **Save** to add the record to the **Saved collection**. To start the next record from scratch, click **Clear form** (next to **Generate**): it empties the inputs and removes the generated question and any messages. Saved records aren't affected.
@@ -66,14 +72,25 @@ To run from source instead, for example to change the code, see [Development](#d
 
 **Flashcard mode.** To review your collection instead of adding to it, choose **Flashcard mode** in Settings. The page then shows one saved record at a time, read-only: the artist, topic, query, and passage, with the model info saved with it at the bottom (provider, model, response time, tokens, and whether the query was edited, with the model's original wording if it was). Use the **←** and **→** buttons, or the arrow keys, to move between records; they wrap around at the ends. The copy icon next to the query copies it to the clipboard. Choose **Studio mode** to go back. The app remembers the mode you chose last.
 
+<p align="center">
+  <img src=".github/screenshots/flashcards.png" width="560" alt="Flashcard mode: card 1 of 5, a Spanish question about Shakira's album Las Mujeres Ya No Lloran, its passage, the batch it was saved from, and the model info.">
+</p>
+
 **Batch mode.** To work from a spreadsheet instead of typing each record, choose **Batch mode** in Settings.
 
 1. **Save the spreadsheet as CSV.** Its first row must name the columns `artist`, `topic` and `passage`, in any order. Two more columns are optional: `passage_id`, an ID to trace each row back to your dataset (any format: a number, a code, a GUID), and `source_url`, where the passage came from (a URL or any text). The app keeps them with each row and includes them in the export, but they can't be edited in the app (and aren't shown or sent to the model). Other columns are ignored. Save the file as UTF-8 so international characters such as ñ and é keep their correct encoding. If you're using Excel to export the CSV, use **File › Save As › CSV UTF-8 (Comma delimited)**. Excel's plain "CSV (Comma delimited)" format changes letters such as ñ and á, so the app refuses those files and says how to re-save them.
 2. **Create the batch.** Under **New batch**, choose the file. The app checks it and shows how many rows it found and the first few rows. Blank rows are left out. A row with an empty field is listed by its spreadsheet row number ("Row 14: topic is empty."), and the batch can't be created until you fix it in the spreadsheet and choose the file again. The batch name starts as the file name; change it if you like. Each name can be used once. A batch holds up to 2,000 rows.
 3. **Work through it.** Click **Open** next to the batch. The form shows the first unfinished row with its artist, topic and passage filled in. Click **Generate**, review the question, and click **Save**. The app then moves on to the next unfinished row (untick **After saving, go to the next unfinished row** to stay on the row instead). Use **←** and **→** to move between rows, or **Next unfinished** to skip rows that are done. Changes you didn't save are dropped when you move to another row; **Reset row** puts back the row's own values.
+
+   <p align="center">
+     <img src=".github/screenshots/batch.png" width="520" alt="Batch mode: row 2 of 3 in the batch “Latin music passages”, with Juanes's artist, topic and passage filled in from the CSV, a generated Spanish question, and the Export CSV and Export JSONL buttons at the top.">
+   </p>
+
 4. **Export it.** Click **Export CSV** or **Export JSONL**, next to the batch in the list or at the top of an open batch. The file is named after the batch (for example `Lote 1.csv` or `Lote 1.jsonl`) and has every row in the spreadsheet's order, with the same columns as the collection export. Rows you haven't saved yet have their artist, topic, passage, `passage_id` and `source_url`, and an empty query (`null` in JSONL).
 
 What you save from a batch is an ordinary record: it appears in the Saved collection and in Flashcard mode, marked with the batch's name. Saving a row again updates its record rather than adding another. If you edit a row's artist, topic or passage before saving, the record (and the export) gets your edit; the batch keeps the values from the file. **Delete** removes a batch but keeps the records saved from it. Those records lose their batch name, in the app and in the export's `batch` column, but keep their `passage_id` and `source_url`. Once deleted, the batch's name can be used again.
+
+<img src=".github/screenshots/settings.png" width="220" align="right" alt="The settings sidebar: Mode, Theme, Provider (Anthropic selected), a confirmation that the API key was loaded from ANTHROPIC_API_KEY, the Model list, and About.">
 
 **Settings.** The **⚙** button in the top-right corner opens the settings sidebar. There you can:
 
@@ -84,6 +101,8 @@ What you save from a batch is an ordinary record: it appears in the Saved collec
 - See **About** at the bottom: the app's version (with the git commit it was built from, when known), the database in use (`DB_NAME` in `.env`), what leaves your computer (only the three fields, when you click Generate), and the licenses.
 
 Switching provider restores the model you last used with it. The first time, it uses the provider's default: `gpt-5.6-luna` for OpenAI, `claude-opus-5-5` for Anthropic.
+
+<br clear="right">
 
 ## Configuration
 
@@ -154,6 +173,7 @@ The Docker app and `npm run dev` use the same database, so you can switch betwee
 | `npm run db:studio` | Browse the database in Drizzle Studio |
 | `npm run app:up` | Build and run the app in Docker on http://localhost:8080 |
 | `npm run app:down` | Stop the Docker app (the database keeps running) |
+| `npm run screenshots` | Retake the screenshots in this README (see below) |
 
 ### Project structure
 
@@ -163,6 +183,10 @@ apps/server/       Express API, Drizzle ORM (PostgreSQL), OpenAI and Anthropic c
 apps/web/          Vite + React UI
 docker/            PostgreSQL start script (creates the database and user from .env)
 ```
+
+### Screenshots
+
+The images in this README live in `.github/screenshots/`. After a change to the UI, run `npm run screenshots` to retake all four. The script builds the web app, starts the server on port 3013 (or `SCREENSHOT_PORT`), fills the **test** database with sample records and a sample batch, and captures each mode in Chrome (or Edge, if Chrome isn't installed). It never touches your own records, and it calls no model: the server gets placeholder API keys and the browser answers **Generate** itself with a fixed question, so it costs nothing. It needs the database running (`npm run db:up`) and `TEST_DB_NAME` set, like `npm test`. Like the tests, it empties the test database first.
 
 ### Continuous integration
 

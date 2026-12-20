@@ -9,7 +9,7 @@
     "apps/*"
   ],
   "scripts": {
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p scripts",
     "test": "vitest run",
     "db:up": "docker compose up -d --wait",
     "db:migrate": "npm run db:migrate -w @backquery/server",
@@ -18,12 +18,14 @@
     "app:down": "docker compose --profile app rm --stop --force app",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "dev": "concurrently -n server,web -c blue,magenta \"npm run dev -w @backquery/server\" \"npm run dev -w @backquery/web\""
+    "dev": "concurrently -n server,web -c blue,magenta \"npm run dev -w @backquery/server\" \"npm run dev -w @backquery/web\"",
+    "screenshots": "tsx scripts/screenshots.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
     "@vitest/coverage-v8": "^5.1.2",
     "concurrently": "^10.1.0",
+    "playwright-core": "^1.66.1",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }

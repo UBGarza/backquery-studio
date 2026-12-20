@@ -186,7 +186,7 @@ docker/            PostgreSQL start script (creates the database and user from .
 
 ### Screenshots
 
-The images in this README live in `.github/screenshots/`. After a change to the UI, run `npm run screenshots` to retake all four. The script builds the web app, starts the server on port 3013 (or `SCREENSHOT_PORT`), fills the **test** database with sample records and a sample batch, and captures each mode in Chrome (or Edge, if Chrome isn't installed). It never touches your own records, and it calls no model: the server gets placeholder API keys and the browser answers **Generate** itself with a fixed question, so it costs nothing. It needs the database running (`npm run db:up`) and `TEST_DB_NAME` set, like `npm test`. Like the tests, it empties the test database first.
+The images in this README live in `.github/screenshots/`. After a change to the UI, run `npm run screenshots` to retake all four. The script builds the web app, starts the server on port 3013 (or `SCREENSHOT_PORT`), fills the **test** database with sample records and a sample batch, and captures each mode in Chrome (or Edge, if Chrome isn't installed), in the **Dark** theme (set `SCREENSHOT_THEME=light` or `wyse` for another). It never touches your own records, and it calls no model: the server gets placeholder API keys and the browser answers **Generate** itself with a fixed question, so it costs nothing. It needs the database running (`npm run db:up`) and `TEST_DB_NAME` set, like `npm test`. Like the tests, it empties the test database first.
 
 ### Continuous integration
 

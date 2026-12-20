@@ -20,6 +20,12 @@ const OUT_DIR = join(REPO_ROOT, ".github", "screenshots");
 const PORT = Number(process.env.SCREENSHOT_PORT ?? 3013);
 const BASE = `http://127.0.0.1:${PORT}`;
 const VIEWPORT = { width: 1280, height: 860 };
+/** The app's theme in every screenshot: dark by default, or SCREENSHOT_THEME=light / wyse. */
+const THEME = process.env.SCREENSHOT_THEME ?? "dark";
+if (!["light", "dark", "wyse"].includes(THEME)) {
+  console.error("screenshots: SCREENSHOT_THEME must be light, dark or wyse");
+  process.exit(1);
+}
 /** Shown in Settings › About instead of your own test database's name. */
 const SHOWN_DATABASE = "backquery_db";
 
@@ -160,11 +166,19 @@ async function launchBrowser(): Promise<Browser> {
 }
 
 async function newPage(browser: Browser, mode: string): Promise<Page> {
-  const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2, colorScheme: "light", reducedMotion: "reduce" });
-  await context.addInitScript((m) => {
-    localStorage.setItem("backquery.theme", "light");
-    localStorage.setItem("backquery.mode", m);
-  }, mode);
+  const context = await browser.newContext({
+    viewport: VIEWPORT,
+    deviceScaleFactor: 2,
+    colorScheme: THEME === "light" ? "light" : "dark",
+    reducedMotion: "reduce",
+  });
+  await context.addInitScript(
+    ({ m, t }) => {
+      localStorage.setItem("backquery.theme", t);
+      localStorage.setItem("backquery.mode", m);
+    },
+    { m: mode, t: THEME },
+  );
   const page = await context.newPage();
   // The model call never leaves the browser.
   await page.route("**/api/generate", async (route) => {
